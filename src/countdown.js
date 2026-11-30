@@ -31,13 +31,14 @@ function daysUntil(examDate, today = new Date()) {
 }
 
 function formatCountdown(examDate, today = new Date()) {
-  const remainingDays = daysUntil(examDate, today);
   const target = startOfDay(normalizeDate(examDate, 'examDate'));
   const current = startOfDay(normalizeDate(today, 'today'));
 
   if (target < current) {
     return 'Exam date has passed';
   }
+
+  const remainingDays = daysUntil(target, current);
 
   if (remainingDays === 0) {
     return 'Exam is today!';

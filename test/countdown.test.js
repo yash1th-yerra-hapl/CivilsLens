@@ -25,27 +25,27 @@ test('throws a clear error for invalid dates', () => {
   );
 });
 
-test('formats same-day exams clearly', () => {
+test('formats a same-day exam countdown', () => {
   const result = formatCountdown('2027-05-25', new Date('2027-05-25T08:00:00Z'));
   assert.equal(result, 'Exam is today!');
 });
 
-test('formats one day remaining in singular form', () => {
+test('formats a one-day exam countdown', () => {
   const result = formatCountdown('2027-05-25', new Date('2027-05-24T08:00:00Z'));
   assert.equal(result, '1 day to go');
 });
 
-test('formats multiple days remaining', () => {
+test('formats a multi-day exam countdown', () => {
   const result = formatCountdown('2027-05-25', new Date('2027-05-20T08:00:00Z'));
   assert.equal(result, '5 days to go');
 });
 
-test('formats passed exam dates clearly', () => {
+test('formats a passed exam countdown', () => {
   const result = formatCountdown('2027-05-25', new Date('2027-05-30T08:00:00Z'));
   assert.equal(result, 'Exam date has passed');
 });
 
-test('formatCountdown rethrows invalid date errors', () => {
+test('rethrows invalid date errors for formatCountdown', () => {
   assert.throws(
     () => formatCountdown('not-a-date'),
     /Invalid examDate: expected an ISO date string or Date object/
