@@ -40,6 +40,14 @@ async function fixture(t, options = {}) {
     const response = await fetch(address + path);
     return { status: response.status, headers: response.headers, body: await response.text() };
   }
+  async function getRaw(path) {
+    return new Promise((resolve, reject) => {
+      http.get({ hostname: '127.0.0.1', port: server.address().port, path }, (response) => {
+        response.resume();
+        response.on('end', () => resolve(response.statusCode));
+      }).on('error', reject);
+    });
+  }
   async function post(path, values, headers = {}) {
     const response = await fetch(address + path, {
       method: 'POST',
@@ -53,7 +61,7 @@ async function fixture(t, options = {}) {
     return new URL(emails.at(-1).text.match(/https:\/\/\S+/)[0]).searchParams.get('token');
   }
   return {
-    emails, updates, get, post, issue,
+    emails, updates, get, getRaw, post, issue,
     advance(milliseconds) { time += milliseconds; }
   };
 }
@@ -126,7 +134,7 @@ test('rejects malformed, unknown and expired tokens before updating a password',
   for (const token of ['', '<script>alert(1)</script>', '0'.repeat(64)]) {
     const form = await app.get(`/reset-password?token=${encodeURIComponent(token)}`);
     assert.equal(form.status, 400);
-    assert.doesNotMatch(form.body, /<script>/);
+    assert.doesNotMatch(form.body, /<script>/i);
     assert.equal((await app.post('/reset-password', { token, password, confirmation: password })).status, 400);
   }
   const token = await app.issue();
@@ -198,6 +206,13 @@ test('bounds requests per socket IP independently of email addresses', async (t)
   app.advance(60 * 1000);
   assert.equal((await app.post('/forgot-password', { email: 'user@example.com' })).status, 200);
   assert.equal(app.emails.length, 1);
+});
+
+test('malformed or foreign request URLs are rejected without crashing the handler', async (t) => {
+  const app = await fixture(t);
+  assert.equal(await app.getRaw('//['), 400);
+  assert.equal(await app.getRaw('https://attacker.example/login'), 400);
+  assert.equal((await app.get('/login')).status, 200);
 });
 
 test('rejects unsafe configuration and malformed stored password hashes', async () => {

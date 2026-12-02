@@ -120,7 +120,14 @@ function createPasswordResetHandler({ baseUrl, users, sendEmail, now = Date.now 
   }
 
   return async function handlePasswordReset(request, response) {
-    const url = new URL(request.url, base);
+    let url;
+    try {
+      url = new URL(request.url, base);
+      if (url.origin !== base.origin) throw new TypeError('Unexpected origin');
+    } catch {
+      page(response, 400, 'Request rejected', '<p>Invalid request URL.</p>');
+      return true;
+    }
     const route = url.pathname;
     if (!['/login', '/forgot-password', '/reset-password'].includes(route) ||
         (route === '/login' && request.method !== 'GET')) return false;

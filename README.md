@@ -44,8 +44,8 @@ not bundled database or email implementations):
 - `userStore.updatePassword(id, passwordHash)` must atomically persist the hash
   **and revoke existing login/remember-me sessions**, or reject without changes.
   Hashes use salted Node `scrypt` (N=16384, r=8, p=5, encoded with the hash);
-  the exported async
-  `verifyPassword(password, passwordHash)` checks this format during sign-in.
+  the exported async `verifyPassword(password, passwordHash)` checks this format
+  during sign-in.
   Do not store plaintext passwords.
 - `enqueueEmail({ to, subject, text })` must durably enqueue delivery through your
   transactional email provider. It should return promptly so provider latency
@@ -66,16 +66,14 @@ link, without automatically signing users in.
 
 Reset state, a bounded per-email one-minute request cooldown, and a ten-POSTs-per-minute
 socket-IP limit are **in memory**. Password resets allow at most four concurrent
-hash operations:
-restarting the server invalidates outstanding links. This implementation is for
+hash operations. Restarting the server invalidates outstanding links. This implementation is for
 a single server process; multi-process or distributed deployment requires a shared
 token store with atomic single-use consumption and shared rate limits first.
 Behind a proxy, the socket-IP limit is shared by clients of that proxy; forwarded
 headers are deliberately not trusted. Apply per-client/global rate limits at the
 gateway as well, and bound concurrent password verification in your login handler.
 Use a dummy hash verification for unknown login accounts to avoid timing leaks.
-Disable or redact
-query-string logging for `/reset-password` in the server, proxy, and monitoring
+Disable or redact query-string logging for `/reset-password` in the server, proxy, and monitoring
 tools; reset links must not appear in logs. Keep provider credentials outside
 source control. Responses prohibit caching, referrer leakage, framing, and
 third-party scripts.
