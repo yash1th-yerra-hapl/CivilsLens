@@ -30,4 +30,8 @@ function daysUntil(examDate, today = new Date()) {
   return difference > 0 ? difference : 0;
 }
 
-module.exports = { daysUntil };
+function weeksUntil(examDate, today = new Date()) {
+  return Math.floor(daysUntil(examDate, today) / 7);
+}
+
+module.exports = { daysUntil, weeksUntil };
