@@ -30,4 +30,25 @@ function daysUntil(examDate, today = new Date()) {
   return difference > 0 ? difference : 0;
 }
 
-module.exports = { daysUntil };
+function formatCountdown(examDate, today = new Date()) {
+  const target = startOfDay(normalizeDate(examDate, 'examDate'));
+  const current = startOfDay(normalizeDate(today, 'today'));
+
+  if (target < current) {
+    return 'Exam date has passed';
+  }
+
+  const remainingDays = daysUntil(target, current);
+
+  if (remainingDays === 0) {
+    return 'Exam is today!';
+  }
+
+  if (remainingDays === 1) {
+    return '1 day to go';
+  }
+
+  return `${remainingDays} days to go`;
+}
+
+module.exports = { daysUntil, formatCountdown };
